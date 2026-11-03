@@ -1,0 +1,28 @@
+[submodule "CDT"]
+	path = CDT
+	url = https://github.com/lixiongguo/CDT.git
+	branch = master
+[submodule "conformal-parameterization"]
+	path = conformal-parameterization
+	url = https://github.com/lixiongguo/conformal-parameterization.git
+	branch = wasm_dev
+[submodule "ddg-exercises"]
+	path = ddg-exercises
+	url = https://github.com/lixiongguo/ddg-exercises.git
+	branch = develop
+[submodule "OptimalTransport"]
+	path = OptimalTransport
+	url = https://github.com/lixiongguo/OptimalTransport.git
+	branch = main
+[submodule "Fluid3d"]
+	path = Fluid3d
+	url = https://github.com/lixiongguo/Fluid3d.git
+	branch = main
+[submodule "CPUPathTracing"]
+	path = CPUPathTracing
+	url = https://github.com/lixiongguo/CPUPathTracing.git
+	branch = main
+[submodule "libIGL_deform"]
+	path = libIGL_deform
+	url = git@github.com:lixiongguo/libIGL_deform.git
+	branch = main

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>算法实验</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: #161616;
+      color: #ececec;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 650;
+    }
+    h2 {
+      margin: 36px 0 8px;
+      font-size: 15px;
+      font-weight: 650;
+      color: #c8c8c8;
+    }
+    p {
+      margin: 0 0 28px;
+      color: #a8a8a8;
+      font-size: 14px;
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    a, button.tool {
+      display: block;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: #242424;
+      color: #f5f5f5;
+      text-decoration: none;
+      border: 1px solid #333;
+      font-size: 16px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    a:hover, button.tool:hover { border-color: #e87d0d; color: #ffd7ad; }
+    button.tool small {
+      display: block;
+      margin-top: 4px;
+      color: #9a9a9a;
+      font-size: 12px;
+      font-weight: 400;
+    }
+    button.tool[data-state="running"] { border-color: #e87d0d; }
+    button.tool[data-state="building"] { opacity: 0.7; }
+    button.tool:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+    button.tool:disabled:hover { border-color: #333; color: #f5f5f5; }
+    #status { min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>算法实验</h1>
+    <ul id="native-list"></ul>
+  </main>
+  <script>
+    function mountNativeTools() {
+      const nativeList = document.getElementById("native-list");
+      if (!window.algoApp || typeof window.algoApp.getNativeTools !== "function") {
+        return;
+      }
+      window.algoApp.onNativeStatus(function (status) {
+        const button = nativeList.querySelector('[data-native="' + status.id + '"]');
+        if (!button) return;
+        button.dataset.state = status.state || "idle";
+        button.disabled = status.state === "building";
+        const hint = button.querySelector("small");
+        if (hint && status.message) hint.textContent = status.message;
+      });
+      window.algoApp.getNativeTools().then(function (tools) {
+        (tools || []).forEach(function (tool) {
+          const item = document.createElement("li");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "tool";
+          button.dataset.native = tool.id;
+          button.dataset.state = tool.state || "idle";
+          button.appendChild(document.createTextNode(tool.title));
+          const hint = document.createElement("small");
+          hint.textContent = tool.state === "running" ? "调试窗口已打开" : tool.detail;
+          button.appendChild(hint);
+          if (tool.available === false) {
+            button.disabled = true;
+            button.title = tool.detail || "不可用";
+          }
+          button.addEventListener("click", function () {
+            button.disabled = true;
+            window.algoApp.launchNative(tool.id).then(function (result) {
+              button.disabled = result && result.state === "building";
+              button.dataset.state = (result && result.state) || "idle";
+              if (result && result.message) hint.textContent = result.message;
+            }).catch(function () {
+              button.disabled = false;
+              hint.textContent = "无法启动";
+            });
+          });
+          item.appendChild(button);
+          nativeList.appendChild(item);
+        });
+      }).catch(function () {
+      });
+    }
+
+    mountNativeTools();
+  </script>
+</body>
+</html>

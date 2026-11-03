@@ -1,0 +1,63 @@
+# macOS / system
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+__MACOSX/
+Thumbs.db
+
+# IDE / local tooling
+.clangd
+.cache/
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+*~
+compile_commands.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Build / compile
+build/
+**/build/
+cmake-build*/
+bin/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+*.app
+*.wasm
+
+# Runtime / logs
+imgui.ini
+*.log
+
+# Local large assets / experiments
+Models/
+*.ply
+*.pdf
+
+# Credentials
+AccessKey.csv
+**/AccessKey.csv
+
+# Local clones not managed by this repo
+origami-simulator/
+Tests/
