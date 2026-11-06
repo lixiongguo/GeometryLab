@@ -61,3 +61,4 @@ AccessKey.csv
 # Local clones not managed by this repo
 origami-simulator/
 Tests/
+_site/
