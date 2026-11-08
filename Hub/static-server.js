@@ -11,6 +11,7 @@ const MIME = {
   ".wasm": "application/wasm",
   ".obj": "text/plain; charset=utf-8",
   ".png": "image/png",
+  ".bmp": "image/bmp",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".gif": "image/gif",

@@ -42,63 +42,71 @@ const cpuProject = path.join(repoRoot, "CPUPathTracing");
 const fluidProject = path.join(repoRoot, "Fluid3d");
 const curvatureProject = path.join(repoRoot, "ddg-exercises", "projects", "principal-curvature-field");
 const deformProject = path.join(repoRoot, "libIGL_deform");
+const otProject = path.join(repoRoot, "OptimalTransport");
 
 const nativeTools = [
   {
     id: "cpu-path-tracing-debug",
-    title: "CPU路径追踪调试",
-    detail: "本机窗口，焦散透镜场景",
+    title: "路径追踪",
+    intro: "自写 CPU 路径追踪器，BVH + MIS。默认看墙面上的焦散。",
     cwd: cpuProject,
     bin: path.join(cpuProject, "build", "release", "debug_gui")
   },
   {
     id: "fluid3d",
     title: "流体模拟",
-    detail: "本机窗口，自由液面粒子",
+    intro: "半拉格朗日平流加压投影的自由液面模拟。默认看液面粒子。",
     cwd: fluidProject,
     bin: path.join(fluidProject, "build", "release", "viewer")
   },
   {
     id: "principal-curvature-field",
-    title: "主曲率场",
-    detail: "QuadCover 主曲率，可换模型",
+    title: "向量场",
+    intro: "四种向量场对比。默认看橙蓝两族流线与奇异点。",
     cwd: curvatureProject,
     bin: path.join(curvatureProject, "build", "bin", "main")
   },
   {
     id: "quad-meshing",
     title: "四边形网格",
-    detail: "本机窗口，可换模型，跑朴素合并 / MIQ / QuadCover",
+    intro: "同一模型对比四种四边化算法。默认看橙色四边线。",
     cwd: curvatureProject,
     bin: path.join(curvatureProject, "build", "bin", "quad_test")
   },
   {
     id: "simple-param",
-    title: "简单参数化",
-    detail: "本机平面窗口，下拉选择算法；粉红线是切缝，点开模型可改",
+    title: "参数化",
+    intro: "七种参数化并排对比。默认看棋盘格与粉色切缝。",
     cwd: curvatureProject,
     bin: path.join(curvatureProject, "build", "bin", "simple_param")
   },
   {
     id: "cone-unwrap",
     title: "锥奇异点展开",
-    detail: "左右两个视图，点「展开」才计算 Circle Pattern / CETM / Ricci / Incremental Flattening",
+    intro: "锥奇异点约束下的四种展开对比。开窗自动布锥点并展开。",
     cwd: curvatureProject,
     bin: path.join(curvatureProject, "build", "bin", "cone_unwrap")
   },
   {
     id: "hof-unwrap",
-    title: "全纯1-形式",
-    detail: "左右两个视图，点「展开」才计算。粉红线是 C++ tree-cotree 割缝",
+    title: "全纯 1-形式",
+    intro: "全纯 1-形式共形展开。开窗自动展开，默认看粉色割缝。",
     cwd: curvatureProject,
     bin: path.join(curvatureProject, "build", "bin", "hof_unwrap")
   },
   {
     id: "mesh-deform",
-    title: "网格变形",
-    detail: "2D 固定点，MLS 相似 / 仿射 / 刚性，libigl ARAP",
+    title: "几何变形",
+    intro: "拖着固定点改形状，对比 MLS 与 ARAP。默认开着共形畸变着色；有界失真版本见网页实验。",
     cwd: deformProject,
     bin: path.join(deformProject, "build", "mesh_deform")
+  },
+  {
+    id: "semi-discrete-ot",
+    title: "半离散传输",
+    intro: "图像密度上的 Power 图传输。默认看左右两张单元图。",
+    cwd: otProject,
+    bin: path.join(otProject, "build", "release", "ot_viewer")
   }
 ];
 
@@ -108,7 +116,7 @@ function nativeCatalog() {
     return {
       id: tool.id,
       title: tool.title,
-      detail: available ? tool.detail : "源码目录缺失，无法构建",
+      intro: available ? tool.intro : "源码目录缺失，无法构建",
       available,
       state: available ? nativeState(tool.id) : "unavailable"
     };
@@ -186,7 +194,7 @@ function startNative(tool) {
     broadcast("native-status", {
       id: tool.id,
       state: "idle",
-      message: failed ? (line || "进程已退出") : tool.detail
+      message: failed ? (line || "进程已退出") : tool.intro
     });
   });
   child.on("error", (err) => {
@@ -235,7 +243,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
     height: 840,
-    show: false,
+    show: true,
     title: "算法实验",
     backgroundColor: "#161616",
     webPreferences: {
@@ -258,19 +266,51 @@ function createWindow() {
     return { action: "deny" };
   });
 
+  // ready-to-show 偶尔不触发（窗口就一直隐着，看起来像没启动），再加一次兜底。
   win.once("ready-to-show", () => win.show());
+  win.webContents.once("did-finish-load", () => {
+    if (!win.isVisible()) win.show();
+  });
+  win.webContents.on("did-fail-load", (_event, code, desc, url) => {
+    console.error("[hub] load failed", code, desc, url);
+    if (!win.isVisible()) win.show();
+  });
+
   win.loadURL("http://127.0.0.1:" + appPort + "/");
   return win;
 }
 
+// 只允许一个 Hub 实例。多个实例共用同一个 userData 目录时，后启动的那个
+// 会建不出窗口，表现成"点了没反应 / 看不到实验"。
+if (!app.requestSingleInstanceLock()) {
+  app.exit(0);
+}
+
+app.on("second-instance", () => {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  }
+});
+
 app.whenReady().then(async () => {
-  server = createStaticServer({ launcherPath });
+  // docsRoot 指向仓库根：网页实验可以直接引用自己目录下的图片与 wasm，
+  // 不用为每个实验单独起服务。resolveUnder 已经挡住了路径穿越。
+  server = createStaticServer({ docsRoot: repoRoot, launcherPath });
   appPort = await listen(server);
   const address = server.address();
   if (!address || address.address !== "127.0.0.1") {
     throw new Error("静态服务必须只监听 127.0.0.1");
   }
   console.log("ALGO_APP_URL http://127.0.0.1:" + appPort + "/");
+  // 从 App 包或 npm start 启动都显示同一个名字与 Dock 图标。
+  if (process.platform === "darwin" && app.dock) {
+    app.setName("算法实验");
+    const iconPath = path.join(__dirname, "AlgoLab.app", "Contents", "Resources", "AlgoLab.png");
+    if (fs.existsSync(iconPath)) app.dock.setIcon(iconPath);
+  }
+
   profiler = createProfiler({
     getAppMetrics: () => app.getAppMetrics(),
     getTools: runningTools

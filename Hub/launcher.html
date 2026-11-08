@@ -32,6 +32,12 @@
       margin: 0 0 28px;
       color: #a8a8a8;
       font-size: 14px;
+      line-height: 1.6;
+    }
+    p.lead {
+      margin: 0 0 24px;
+      color: #8f8f8f;
+      font-size: 13px;
     }
     ul {
       list-style: none;
@@ -56,12 +62,14 @@
       font-family: inherit;
     }
     a:hover, button.tool:hover { border-color: #e87d0d; color: #ffd7ad; }
-    button.tool small {
+    a small, button.tool small {
       display: block;
-      margin-top: 4px;
+      margin-top: 5px;
       color: #9a9a9a;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 400;
+      line-height: 1.6;
+      white-space: normal;
     }
     button.tool[data-state="running"] { border-color: #e87d0d; }
     button.tool[data-state="building"] { opacity: 0.7; }
@@ -77,7 +85,27 @@
 <body>
   <main>
     <h1>算法实验</h1>
+    <p class="lead">本机实验点开独立窗口，网页实验在本窗口内打开；本机实验首次运行会自动编译。</p>
+    <h2>本机实验</h2>
     <ul id="native-list"></ul>
+    <h2>网页实验</h2>
+    <ul id="web-list">
+      <li>
+        <a href="/CDT/Triangularizition.html">三角化
+          <small>Ruppert Delaunay：从多边形轮廓生成三角网格，或细化已有网格，保证最小角下界。</small>
+        </a>
+      </li>
+      <li>
+        <a href="/libIGL_deform/bdhm-deformation.html">有界失真变形
+          <small>几何变形的网页版：在鹿、龙等真实模型上拖动操控点，共形畸变不超上界且无翻转。</small>
+        </a>
+      </li>
+      <li>
+        <a href="/OptimalTransport/ot-interpolation.html">OT 图像插值
+          <small>用最优传输在自然景象之间插值（火焰 / 云 / 水），拖动 t 看连续形变。</small>
+        </a>
+      </li>
+    </ul>
   </main>
   <script>
     function mountNativeTools() {
@@ -91,7 +119,7 @@
         button.dataset.state = status.state || "idle";
         button.disabled = status.state === "building";
         const hint = button.querySelector("small");
-        if (hint && status.message) hint.textContent = status.message;
+        if (hint) hint.textContent = status.message || button.dataset.intro || "";
       });
       window.algoApp.getNativeTools().then(function (tools) {
         (tools || []).forEach(function (tool) {
@@ -101,13 +129,14 @@
           button.className = "tool";
           button.dataset.native = tool.id;
           button.dataset.state = tool.state || "idle";
+          button.dataset.intro = tool.intro || "";
           button.appendChild(document.createTextNode(tool.title));
           const hint = document.createElement("small");
-          hint.textContent = tool.state === "running" ? "调试窗口已打开" : tool.detail;
+          hint.textContent = tool.state === "running" ? "调试窗口已打开" : tool.intro;
           button.appendChild(hint);
           if (tool.available === false) {
             button.disabled = true;
-            button.title = tool.detail || "不可用";
+            button.title = tool.intro || "不可用";
           }
           button.addEventListener("click", function () {
             button.disabled = true;

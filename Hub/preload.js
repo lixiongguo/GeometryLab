@@ -30,6 +30,7 @@ function mountProfile() {
     "border:0;padding:8px 10px;cursor:pointer;font:inherit}",
     "#algo-profile .body{padding:0 10px 10px}",
     "#algo-profile.collapsed .body{display:none}",
+    "#algo-profile.collapsed{width:auto}",
     "#algo-profile .row{color:#d0d0d0;margin-bottom:4px}",
     "#algo-profile .tool{color:#fff}",
     "#algo-profile .cores{display:flex;align-items:flex-end;gap:3px;height:36px;margin:6px 0 8px}",
@@ -40,7 +41,8 @@ function mountProfile() {
 
   const panel = document.createElement("aside");
   panel.id = "algo-profile";
-  if (sessionStorage.getItem("algo-profile-collapsed") === "1") panel.classList.add("collapsed");
+  // 子页面顶部常有工具栏，资源面板默认收起避免遮挡；展开后的状态会记住。
+  if (sessionStorage.getItem("algo-profile-collapsed") !== "0") panel.classList.add("collapsed");
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.textContent = "资源";
