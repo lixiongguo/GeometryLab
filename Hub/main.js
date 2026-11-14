@@ -41,6 +41,7 @@ function toolAvailable(tool) {
 const cpuProject = path.join(repoRoot, "CPUPathTracing");
 const fluidProject = path.join(repoRoot, "Fluid3d");
 const curvatureProject = path.join(repoRoot, "ddg-exercises", "projects", "principal-curvature-field");
+const vectorFieldProject = path.join(repoRoot, "ddg-exercises", "projects", "vector-field-decomposition");
 const deformProject = path.join(repoRoot, "libIGL_deform");
 const otProject = path.join(repoRoot, "OptimalTransport");
 
@@ -62,9 +63,9 @@ const nativeTools = [
   {
     id: "principal-curvature-field",
     title: "向量场",
-    intro: "四种向量场对比。默认看橙蓝两族流线与奇异点。",
-    cwd: curvatureProject,
-    bin: path.join(curvatureProject, "build", "bin", "main")
+    intro: "点「计算过程」查看曲率场、tree-cotree、Hodge 分解、调和基和奇异点联络。默认看橙蓝流线。",
+    cwd: vectorFieldProject,
+    bin: path.join(vectorFieldProject, "build", "bin", "main")
   },
   {
     id: "quad-meshing",
