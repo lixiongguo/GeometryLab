@@ -97,7 +97,7 @@ const nativeTools = [
   {
     id: "mesh-deform",
     title: "几何变形",
-    intro: "拖着固定点改形状，对比 MLS 与 ARAP。默认开着共形畸变着色；有界失真版本见网页实验。",
+    intro: "开窗自动在轮廓上放好固定点，手动选的固定点可以保存。可对比 MLS、ARAP、BD-LSCM 和 BDHM。",
     cwd: deformProject,
     bin: path.join(deformProject, "build", "mesh_deform")
   },
