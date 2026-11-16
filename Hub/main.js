@@ -103,11 +103,39 @@ const nativeTools = [
     bin: path.join(deformProject, "build", "mesh_deform")
   },
   {
-    id: "semi-discrete-ot",
-    title: "半离散传输",
-    intro: "图像密度上的 Power 图传输。默认看左右两张单元图。",
+    id: "neural-ot",
+    group: "optimal-transport",
+    title: "Neural OT",
+    intro: "粒子从源分布流到目标分布。可切换三峰、圆环和双月形。",
     cwd: otProject,
-    bin: path.join(otProject, "build", "release", "ot_viewer")
+    bin: path.join(otProject, "build", "release", "ot_examples"),
+    args: ["neural"]
+  },
+  {
+    id: "ot-interpolation",
+    group: "optimal-transport",
+    title: "OT 图像插值",
+    intro: "火焰或 Cameraman 到 Boat 的连续形变。可切换 AHT、Sinkhorn、FFT。",
+    cwd: otProject,
+    bin: path.join(otProject, "build", "release", "ot_examples"),
+    args: ["interp"]
+  },
+  {
+    id: "semi-discrete-ot",
+    group: "optimal-transport",
+    title: "半离散传输",
+    intro: "Power 图，也可切换 Sinkhorn、FFT、AHT。默认看左右两张结果。",
+    cwd: otProject,
+    bin: path.join(otProject, "build", "release", "ot_examples"),
+    args: ["semi"]
+  },
+  {
+    id: "caustic-lens",
+    group: "optimal-transport",
+    title: "焦散透镜",
+    intro: "左边是透镜、光源和接收墙，右边是正交视角的仿真焦散。图片从 caustic_lens_data 下拉选择。",
+    cwd: cpuProject,
+    bin: path.join(cpuProject, "build", "release", "debug_gui")
   }
 ];
 
@@ -116,6 +144,7 @@ function nativeCatalog() {
     const available = toolAvailable(tool);
     return {
       id: tool.id,
+      group: tool.group || "",
       title: tool.title,
       intro: available ? tool.intro : "源码目录缺失，无法构建",
       available,
@@ -174,10 +203,12 @@ function startNative(tool) {
   if (isWindows) {
     console.log("[native] wsl start:", tool.id);
     // 程序靠相对路径找场景/资源，所以先 cd 到工程目录再 exec。
-    const script = "cd " + quoteShell(toWslPath(tool.cwd)) + " && exec " + quoteShell(toWslPath(tool.bin));
+    const extra = (tool.args || []).map(quoteShell).join(" ");
+    const script = "cd " + quoteShell(toWslPath(tool.cwd)) + " && exec " + quoteShell(toWslPath(tool.bin)) +
+      (extra ? " " + extra : "");
     child = spawn("wsl", ["--", "bash", "-lc", script], { stdio: ["ignore", "pipe", "pipe"] });
   } else {
-    child = spawn(tool.bin, [], { cwd: tool.cwd, stdio: ["ignore", "pipe", "pipe"] });
+    child = spawn(tool.bin, tool.args || [], { cwd: tool.cwd, stdio: ["ignore", "pipe", "pipe"] });
   }
   let output = "";
   const keep = (chunk) => {

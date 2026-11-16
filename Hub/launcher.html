@@ -79,6 +79,17 @@
       border-style: dashed;
     }
     button.tool:disabled:hover { border-color: #333; color: #f5f5f5; }
+    a.alt {
+      display: inline-block;
+      width: auto;
+      margin-top: 6px;
+      padding: 0 2px;
+      border: 0;
+      background: transparent;
+      color: #e87d0d;
+      font-size: 12.5px;
+    }
+    a.alt:hover { color: #ffd7ad; }
     #status { min-height: 1.2em; }
   </style>
 </head>
@@ -88,16 +99,14 @@
     <p class="lead">本机实验点开独立窗口，网页实验在本窗口内打开；本机实验首次运行会自动编译。</p>
     <h2>本机实验</h2>
     <ul id="native-list"></ul>
+    <h2>最优传输</h2>
+    <p class="lead">Neural OT、图像插值和半离散传输都是本机 ImGui 窗口。焦散透镜打开路径追踪场景。</p>
+    <ul id="ot-list"></ul>
     <h2>网页实验</h2>
     <ul id="web-list">
       <li>
         <a href="/CDT/Triangularizition.html">三角化
           <small>Ruppert Delaunay：从多边形轮廓生成三角网格，或细化已有网格，保证最小角下界。</small>
-        </a>
-      </li>
-      <li>
-        <a href="/OptimalTransport/ot-interpolation.html">OT 图像插值
-          <small>用最优传输在自然景象之间插值（火焰 / 云 / 水），拖动 t 看连续形变。</small>
         </a>
       </li>
     </ul>
@@ -109,13 +118,14 @@
         return;
       }
       window.algoApp.onNativeStatus(function (status) {
-        const button = nativeList.querySelector('[data-native="' + status.id + '"]');
+        const button = document.querySelector('[data-native="' + status.id + '"]');
         if (!button) return;
         button.dataset.state = status.state || "idle";
         button.disabled = status.state === "building";
         const hint = button.querySelector("small");
         if (hint) hint.textContent = status.message || button.dataset.intro || "";
       });
+      const otList = document.getElementById("ot-list");
       window.algoApp.getNativeTools().then(function (tools) {
         (tools || []).forEach(function (tool) {
           const item = document.createElement("li");
@@ -145,7 +155,11 @@
             });
           });
           item.appendChild(button);
-          nativeList.appendChild(item);
+          if (tool.group === "optimal-transport") {
+            otList.appendChild(item);
+          } else {
+            nativeList.appendChild(item);
+          }
         });
       }).catch(function () {
       });
