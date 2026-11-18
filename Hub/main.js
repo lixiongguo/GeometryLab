@@ -115,7 +115,7 @@ const nativeTools = [
     id: "ot-interpolation",
     group: "optimal-transport",
     title: "OT 图像插值",
-    intro: "火焰或 Cameraman 到 Boat 的连续形变。可切换 AHT、Sinkhorn、FFT。",
+    intro: "火焰、云、海水各自从第一张变到第二张。可切换 AHT、Sinkhorn、FFT。",
     cwd: otProject,
     bin: path.join(otProject, "build", "release", "ot_examples"),
     args: ["interp"]
@@ -124,7 +124,7 @@ const nativeTools = [
     id: "semi-discrete-ot",
     group: "optimal-transport",
     title: "半离散传输",
-    intro: "Power 图，也可切换 Sinkhorn、FFT、AHT。默认看左右两张结果。",
+    intro: "源是连续灰度，目标收成有限个站点。窗口里分开标出输入、Power 图，以及权重在调整什么。",
     cwd: otProject,
     bin: path.join(otProject, "build", "release", "ot_examples"),
     args: ["semi"]
