@@ -130,6 +130,15 @@ const nativeTools = [
     args: ["semi"]
   },
   {
+    id: "ot-measure",
+    group: "optimal-transport",
+    title: "OT Measure · Curvling",
+    intro: "用鹰图做二维测度近似：亮度是密度，一条等速、转角有界的曲线去盖住这片质量。",
+    cwd: otProject,
+    bin: path.join(otProject, "build", "release", "ot_examples"),
+    args: ["curve"]
+  },
+  {
     id: "caustic-lens",
     group: "optimal-transport",
     title: "焦散透镜",
