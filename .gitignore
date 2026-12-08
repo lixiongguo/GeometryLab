@@ -62,3 +62,7 @@ AccessKey.csv
 origami-simulator/
 Tests/
 _site/
+
+# 网页演示要随仓库分发的模型与 wasm（默认忽略 *.obj / *.wasm，这里放行）
+!assets/Quadmesh/*.obj
+!assets/wasm/naive_quad.wasm

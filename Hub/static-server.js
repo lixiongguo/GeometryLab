@@ -10,6 +10,8 @@ const MIME = {
   ".json": "application/json; charset=utf-8",
   ".wasm": "application/wasm",
   ".obj": "text/plain; charset=utf-8",
+  ".off": "text/plain; charset=utf-8",
+  ".stl": "text/plain; charset=utf-8",
   ".png": "image/png",
   ".bmp": "image/bmp",
   ".jpg": "image/jpeg",
