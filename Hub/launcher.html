@@ -11,64 +11,82 @@
       background: #161616;
       color: #ececec;
       font-family: "Segoe UI", system-ui, sans-serif;
+      overflow: hidden;
     }
     main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 48px 24px 64px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 22px 26px 26px;
+    }
+    header {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 14px;
     }
     h1 {
-      margin: 0 0 8px;
-      font-size: 28px;
+      margin: 0;
+      font-size: 22px;
       font-weight: 650;
-    }
-    h2 {
-      margin: 36px 0 8px;
-      font-size: 15px;
-      font-weight: 650;
-      color: #c8c8c8;
-    }
-    p {
-      margin: 0 0 28px;
-      color: #a8a8a8;
-      font-size: 14px;
-      line-height: 1.6;
     }
     p.lead {
-      margin: 0 0 24px;
+      margin: 0;
       color: #8f8f8f;
-      font-size: 13px;
+      font-size: 12.5px;
+      line-height: 1.5;
     }
     ul {
       list-style: none;
       margin: 0;
       padding: 0;
-      display: flex;
-      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-auto-rows: 1fr;
       gap: 10px;
     }
+    li { display: flex; min-height: 0; }
     a, button.tool {
-      display: block;
+      display: flex;
+      flex-direction: column;
       width: 100%;
-      padding: 14px 16px;
+      height: 100%;
+      padding: 12px 14px;
       border-radius: 8px;
       background: #242424;
       color: #f5f5f5;
       text-decoration: none;
       border: 1px solid #333;
-      font-size: 16px;
+      font-size: 15px;
+      font-weight: 600;
       text-align: left;
       cursor: pointer;
       font-family: inherit;
+      overflow: hidden;
     }
     a:hover, button.tool:hover { border-color: #e87d0d; color: #ffd7ad; }
+    .tag {
+      margin-bottom: 6px;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .08em;
+      color: #8a8a8a;
+    }
+    .tag.ot { color: #6f8fd0; }
+    .tag.web { color: #e87d0d; }
     a small, button.tool small {
-      display: block;
-      margin-top: 5px;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 5;
+      overflow: hidden;
+      margin-top: 6px;
       color: #9a9a9a;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 400;
-      line-height: 1.6;
+      line-height: 1.5;
       white-space: normal;
     }
     button.tool[data-state="running"] { border-color: #e87d0d; }
@@ -90,33 +108,30 @@
       font-size: 12.5px;
     }
     a.alt:hover { color: #ffd7ad; }
-    #status { min-height: 1.2em; }
   </style>
 </head>
 <body>
   <main>
-    <h1>算法实验</h1>
-    <p class="lead">本机实验点开独立窗口，网页实验在本窗口内打开；本机实验首次运行会自动编译。</p>
-    <h2>本机实验</h2>
-    <ul id="native-list"></ul>
-    <h2>最优传输</h2>
-    <p class="lead">Neural OT、图像插值、半离散传输和 OT Measure（Curvling）都是本机 ImGui 窗口。焦散透镜打开路径追踪场景。训练可视化是网页版，用来说明监督信号从哪来。</p>
-    <ul id="ot-list">
-      <li>
-        <a href="/OptimalTransport/neural_ot_viewer/index.html">Neural OT · 训练可视化
+    <header>
+      <h1>算法实验</h1>
+      <p class="lead">本机实验点开独立窗口，网页实验在本窗口内打开；本机实验首次运行会自动编译。</p>
+    </header>
+    <ul id="card-list">
+      <li data-web>
+        <a href="/OptimalTransport/neural_ot_viewer/index.html" data-group="optimal-transport">
+          <span class="tag ot">最优传输</span>Neural OT · 训练可视化
           <small>粒子从单高斯流到三峰混合：可拖动时间轴、看终点质量分配，并逐点对照"目标速度 u"和"网络预测 v"，即训练时真正回归的量。</small>
         </a>
       </li>
-    </ul>
-    <h2>网页实验</h2>
-    <ul id="web-list">
-      <li>
-        <a href="/QuadMesh/quadmesh.html">四边形网格
+      <li data-web>
+        <a href="/QuadMesh/quadmesh.html" data-group="web">
+          <span class="tag web">网页</span>四边形网格
           <small>把三角网格两两配对合并成四边形：可换模型，看四边形占比、剩余三角形，以及各阶段合并耗时。</small>
         </a>
       </li>
-      <li>
-        <a href="/CDT/Triangularizition.html">三角化
+      <li data-web>
+        <a href="/CDT/Triangularizition.html" data-group="web">
+          <span class="tag web">网页</span>三角化
           <small>Ruppert Delaunay：从多边形轮廓生成三角网格，或细化已有网格，保证最小角下界。</small>
         </a>
       </li>
@@ -124,10 +139,11 @@
   </main>
   <script>
     function mountNativeTools() {
-      const nativeList = document.getElementById("native-list");
+      const cardList = document.getElementById("card-list");
       if (!window.algoApp || typeof window.algoApp.getNativeTools !== "function") {
         return;
       }
+      const webAnchor = cardList.querySelector("li[data-web]");
       window.algoApp.onNativeStatus(function (status) {
         const button = document.querySelector('[data-native="' + status.id + '"]');
         if (!button) return;
@@ -136,7 +152,6 @@
         const hint = button.querySelector("small");
         if (hint) hint.textContent = status.message || button.dataset.intro || "";
       });
-      const otList = document.getElementById("ot-list");
       window.algoApp.getNativeTools().then(function (tools) {
         (tools || []).forEach(function (tool) {
           const item = document.createElement("li");
@@ -146,6 +161,11 @@
           button.dataset.native = tool.id;
           button.dataset.state = tool.state || "idle";
           button.dataset.intro = tool.intro || "";
+          const tag = document.createElement("span");
+          const isOt = tool.group === "optimal-transport";
+          tag.className = isOt ? "tag ot" : "tag";
+          tag.textContent = isOt ? "最优传输" : "本机";
+          button.appendChild(tag);
           button.appendChild(document.createTextNode(tool.title));
           const hint = document.createElement("small");
           hint.textContent = tool.state === "running" ? "调试窗口已打开" : tool.intro;
@@ -166,11 +186,7 @@
             });
           });
           item.appendChild(button);
-          if (tool.group === "optimal-transport") {
-            otList.appendChild(item);
-          } else {
-            nativeList.appendChild(item);
-          }
+          cardList.insertBefore(item, webAnchor);
         });
       }).catch(function () {
       });
