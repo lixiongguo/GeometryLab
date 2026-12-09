@@ -68,13 +68,6 @@ const nativeTools = [
     bin: path.join(vectorFieldProject, "build", "bin", "main")
   },
   {
-    id: "quad-meshing",
-    title: "四边形网格",
-    intro: "同一模型对比四种四边化算法。默认看橙色四边线。",
-    cwd: curvatureProject,
-    bin: path.join(curvatureProject, "build", "bin", "quad_test")
-  },
-  {
     id: "simple-param",
     title: "参数化",
     intro: "七种参数化并排对比。默认看棋盘格与粉色切缝。",
