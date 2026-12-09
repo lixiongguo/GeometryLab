@@ -48,6 +48,7 @@ const otProject = path.join(repoRoot, "OptimalTransport");
 const nativeTools = [
   {
     id: "cpu-path-tracing-debug",
+    thumb: "/Hub/thumbs/pathtracing.png",
     title: "路径追踪",
     intro: "自写 CPU 路径追踪器，BVH + MIS。默认看墙面上的焦散。",
     cwd: cpuProject,
@@ -55,6 +56,7 @@ const nativeTools = [
   },
   {
     id: "fluid3d",
+    thumb: "/Hub/thumbs/fluid.png",
     title: "流体模拟",
     intro: "半拉格朗日平流加压投影的自由液面模拟。默认看液面粒子。",
     cwd: fluidProject,
@@ -62,6 +64,7 @@ const nativeTools = [
   },
   {
     id: "principal-curvature-field",
+    thumb: "/Hub/thumbs/vectorfield.png",
     title: "向量场",
     intro: "点「计算过程」查看曲率场、tree-cotree、Hodge 分解、调和基和奇异点联络。默认看橙蓝流线。",
     cwd: vectorFieldProject,
@@ -69,6 +72,7 @@ const nativeTools = [
   },
   {
     id: "simple-param",
+    thumb: "/Hub/thumbs/param.png",
     title: "参数化",
     intro: "七种参数化并排对比。默认看棋盘格与粉色切缝。",
     cwd: curvatureProject,
@@ -76,6 +80,7 @@ const nativeTools = [
   },
   {
     id: "cone-unwrap",
+    thumb: "/Hub/thumbs/cone.png",
     title: "锥奇异点展开",
     intro: "锥奇异点约束下的四种展开对比。开窗自动布锥点并展开。",
     cwd: curvatureProject,
@@ -83,6 +88,7 @@ const nativeTools = [
   },
   {
     id: "hof-unwrap",
+    thumb: "/Hub/thumbs/hof.png",
     title: "全纯 1-形式",
     intro: "全纯 1-形式共形展开。开窗自动展开，默认看粉色割缝。",
     cwd: curvatureProject,
@@ -90,6 +96,7 @@ const nativeTools = [
   },
   {
     id: "mesh-deform",
+    thumb: "/Hub/thumbs/deform.png",
     title: "几何变形",
     intro: "开窗自动在轮廓上放好固定点，手动选的固定点可以保存。可对比 MLS、ARAP、BD-LSCM 和 BDHM。",
     cwd: deformProject,
@@ -97,6 +104,7 @@ const nativeTools = [
   },
   {
     id: "neural-ot",
+    thumb: "/Hub/thumbs/neuralot.png",
     group: "optimal-transport",
     title: "Neural OT",
     intro: "粒子从源分布流到目标分布。可切换三峰、圆环和双月形。",
@@ -106,6 +114,7 @@ const nativeTools = [
   },
   {
     id: "ot-interpolation",
+    thumb: "/Hub/thumbs/interpolation.png",
     group: "optimal-transport",
     title: "OT 图像插值",
     intro: "火焰、云、海水各自从第一张变到第二张。可切换 AHT、Sinkhorn、FFT。",
@@ -115,6 +124,7 @@ const nativeTools = [
   },
   {
     id: "semi-discrete-ot",
+    thumb: "/Hub/thumbs/semidiscrete.png",
     group: "optimal-transport",
     title: "半离散传输",
     intro: "源是连续灰度，目标收成有限个站点。窗口里分开标出输入、Power 图，以及权重在调整什么。",
@@ -124,6 +134,7 @@ const nativeTools = [
   },
   {
     id: "ot-measure",
+    thumb: "/Hub/thumbs/otmeasure.png",
     group: "optimal-transport",
     title: "OT Measure · Curvling",
     intro: "用鹰图做二维测度近似：亮度是密度，一条等速、转角有界的曲线去盖住这片质量。",
@@ -133,6 +144,7 @@ const nativeTools = [
   },
   {
     id: "caustic-lens",
+    thumb: "/Hub/thumbs/caustic.png",
     group: "optimal-transport",
     title: "焦散透镜",
     intro: "左边是透镜、光源和接收墙，右边是正交视角的仿真焦散。图片从 caustic_lens_data 下拉选择。",
@@ -148,6 +160,7 @@ function nativeCatalog() {
       id: tool.id,
       group: tool.group || "",
       title: tool.title,
+      thumb: tool.thumb || "",
       intro: available ? tool.intro : "源码目录缺失，无法构建",
       available,
       state: available ? nativeState(tool.id) : "unavailable"
